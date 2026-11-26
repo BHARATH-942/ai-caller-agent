@@ -34,6 +34,10 @@ describe('webhook processing', () => {
     expect(x).not.toMatch(/Gather|Record|loop/);
     expect(buildTwiml({ audioUrl: 'https://h/a.mp3' })).toContain('<Play>https://h/a.mp3</Play>');
   });
+  it('splits SQL identically with Windows CRLF line endings (regression)', () => {
+    const sql = 'alter table a enable row level security;  -- comment\r\n\r\ncreate policy p on a for all using (true);\r\n';
+    expect(splitSql(sql)).toHaveLength(2);
+  });
   it('splits SQL with dollar-quoted function bodies', () => {
     expect(splitSql('create table a(x int);\ncreate function f() returns int as $$ begin return 1; end $$ language plpgsql;\nselect 1;')).toHaveLength(3);
   });

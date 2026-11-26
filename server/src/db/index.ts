@@ -76,7 +76,8 @@ export function splitSql(sql: string): string[] {
   const out: string[] = [];
   let cur = '';
   let inDollar = false;
-  for (const line of sql.split('\n')) {
+  // Normalise Windows (CRLF) line endings: a stray \r would stop the comment-stripping regex from matching.
+  for (const line of sql.replace(/\r\n?/g, '\n').split('\n')) {
     const stripped = line.replace(/--.*$/, '');
     cur += stripped + '\n';
     const marks = (stripped.match(/\$\$/g) || []).length;
